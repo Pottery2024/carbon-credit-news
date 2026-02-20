@@ -1,0 +1,852 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Carbon Credit Newsroom</title>
+  <meta name="description" content="A curated carbon credit news homepage with BBC-style sections." />
+  <style>
+    :root{
+      --bg:#f6f6f6;
+      --card:#ffffff;
+      --text:#111;
+      --muted:#5a5a5a;
+      --line:#e5e5e5;
+      --accent:#b80000; /* BBC-like red tone (not identical branding) */
+      --pill:#efefef;
+      --shadow: 0 1px 2px rgba(0,0,0,.06);
+      --radius: 14px;
+      --max: 1180px;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      --serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: var(--sans);
+      color: var(--text);
+      background: var(--bg);
+    }
+    a{color:inherit; text-decoration:none}
+    a:hover{text-decoration:underline}
+    .topbar{
+      background:#fff;
+      border-bottom:1px solid var(--line);
+      position:sticky;
+      top:0;
+      z-index:10;
+    }
+    .wrap{max-width:var(--max); margin:0 auto; padding:0 16px;}
+    .topbar-inner{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      padding:12px 0;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width: 260px;
+    }
+    .logo{
+      width:34px;height:34px;border-radius:8px;
+      background:var(--accent);
+      display:grid;place-items:center;
+      color:#fff;font-weight:800;
+      letter-spacing:.5px;
+    }
+    .brand h1{
+      font-size:16px;
+      margin:0;
+      line-height:1.1;
+    }
+    .brand small{
+      display:block;
+      color:var(--muted);
+      font-weight:600;
+      margin-top:2px;
+    }
+    .controls{
+      display:flex;
+      flex:1;
+      gap:10px;
+      align-items:center;
+      justify-content:flex-end;
+      flex-wrap:wrap;
+    }
+    .search{
+      flex: 1;
+      min-width: 220px;
+      max-width: 520px;
+      position:relative;
+    }
+    .search input{
+      width:100%;
+      padding:10px 12px 10px 38px;
+      border:1px solid var(--line);
+      border-radius: 999px;
+      outline:none;
+      background:#fff;
+    }
+    .search .icon{
+      position:absolute;
+      left:12px; top:50%;
+      transform:translateY(-50%);
+      color:var(--muted);
+      font-size:14px;
+    }
+    select, button{
+      padding:10px 12px;
+      border:1px solid var(--line);
+      border-radius: 999px;
+      background:#fff;
+      cursor:pointer;
+      font-weight:600;
+    }
+    button.primary{
+      border-color: transparent;
+      background: var(--accent);
+      color:#fff;
+    }
+    button:disabled{opacity:.55; cursor:not-allowed}
+    .nav{
+      background:#fff;
+      border-bottom:1px solid var(--line);
+    }
+    .nav-inner{
+      display:flex;
+      gap:10px;
+      padding:10px 0;
+      flex-wrap:wrap;
+    }
+    .pill{
+      padding:8px 12px;
+      border-radius: 999px;
+      background: var(--pill);
+      color:#222;
+      font-weight:700;
+      border:1px solid transparent;
+      cursor:pointer;
+      user-select:none;
+      white-space:nowrap;
+    }
+    .pill.active{
+      background:#fff;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    main{padding:18px 0 40px}
+    .grid{
+      display:grid;
+      grid-template-columns: 2.1fr 1fr;
+      gap:16px;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns:1fr}
+      .brand{min-width:auto}
+    }
+
+    .section{
+      background: transparent;
+    }
+    .section-title{
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      margin:0 0 10px;
+      gap:12px;
+    }
+    .section-title h2{
+      margin:0;
+      font-size:18px;
+      letter-spacing:.2px;
+    }
+    .section-title .sub{
+      color:var(--muted);
+      font-size:13px;
+      font-weight:600;
+    }
+    .panel{
+      background: var(--card);
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+
+    /* Hero */
+    .hero{
+      display:grid;
+      grid-template-columns: 1.2fr .9fr;
+      gap:0;
+    }
+    @media (max-width: 980px){
+      .hero{grid-template-columns:1fr}
+    }
+    .hero-media{
+      min-height: 280px;
+      background: linear-gradient(135deg, #111, #444);
+      position:relative;
+    }
+    .hero-media img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+    .hero-badge{
+      position:absolute;
+      top:14px; left:14px;
+      background: rgba(184,0,0,.92);
+      color:#fff;
+      font-weight:800;
+      padding:6px 10px;
+      border-radius: 999px;
+      font-size:12px;
+      letter-spacing:.2px;
+    }
+    .hero-content{
+      padding:16px 16px 14px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .kicker{
+      color: var(--accent);
+      font-weight:900;
+      letter-spacing:.4px;
+      font-size:12px;
+      text-transform:uppercase;
+    }
+    .headline{
+      font-family: var(--serif);
+      font-size: 28px;
+      line-height:1.1;
+      margin:0;
+    }
+    .deck{
+      color:#222;
+      margin:0;
+      line-height:1.35;
+    }
+    .meta{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      color: var(--muted);
+      font-size:12px;
+      font-weight:650;
+      margin-top:auto;
+      padding-top:6px;
+      border-top:1px solid var(--line);
+    }
+
+    /* Lists */
+    .list{
+      display:flex;
+      flex-direction:column;
+    }
+    .item{
+      display:grid;
+      grid-template-columns: 1fr 86px;
+      gap:12px;
+      padding:12px 14px;
+      border-top:1px solid var(--line);
+      align-items:start;
+    }
+    .item:first-child{border-top:none}
+    .item h3{
+      margin:0 0 6px;
+      font-size:16px;
+      line-height:1.15;
+      font-family: var(--serif);
+    }
+    .item p{
+      margin:0;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.35;
+    }
+    .thumb{
+      width:86px;
+      height:64px;
+      border-radius:10px;
+      border:1px solid var(--line);
+      overflow:hidden;
+      background:#ddd;
+    }
+    .thumb img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+    .byline{
+      margin-top:8px;
+      color:var(--muted);
+      font-size:12px;
+      font-weight:650;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .tag{
+      background:#fff;
+      border:1px solid var(--line);
+      padding:2px 8px;
+      border-radius:999px;
+      font-size:11px;
+      font-weight:800;
+      color:#222;
+    }
+    .tag.topic{border-color: rgba(184,0,0,.25); color: var(--accent);}
+
+    /* Cards row */
+    .cards{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:12px;
+    }
+    @media (max-width: 980px){
+      .cards{grid-template-columns:1fr}
+    }
+    .card{
+      background: var(--card);
+      border:1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      min-height: 220px;
+    }
+    .card .media{
+      height:120px;
+      background:#ddd;
+      border-bottom:1px solid var(--line);
+    }
+    .card .media img{width:100%;height:100%;object-fit:cover;display:block}
+    .card .body{
+      padding:12px 12px 10px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      flex:1;
+    }
+    .card h3{
+      margin:0;
+      font-size:16px;
+      line-height:1.15;
+      font-family: var(--serif);
+    }
+    .card p{margin:0;color:var(--muted);font-size:13px;line-height:1.35}
+    .card .meta{border-top:1px solid var(--line); padding-top:8px; margin-top:auto}
+
+    .footer{
+      color:var(--muted);
+      font-size:12px;
+      padding:20px 0 10px;
+      border-top:1px solid var(--line);
+      margin-top:20px;
+    }
+    .note{
+      background:#fff;
+      border:1px dashed rgba(184,0,0,.35);
+      border-radius: var(--radius);
+      padding:12px 14px;
+      color:#333;
+      font-size:13px;
+      line-height:1.35;
+    }
+    .note b{color:var(--accent)}
+    .right-col .panel{margin-bottom:12px}
+    .status{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:10px 14px;
+      border-top:1px solid var(--line);
+      color:var(--muted);
+      font-size:12px;
+      font-weight:650;
+    }
+    .dot{
+      width:8px;height:8px;border-radius:999px;background:#bbb;display:inline-block;margin-right:8px;
+    }
+    .dot.ok{background:#2e7d32}
+    .dot.warn{background:#b26a00}
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <div class="logo">CC</div>
+        <div>
+          <h1>Carbon Credit Newsroom</h1>
+          <small>Markets • Policy • MRV • Nature</small>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="search">
+          <span class="icon">🔎</span>
+          <input id="q" type="search" placeholder="Search: carbon credits, Article 6, CORSIA, Verra, ICVCM..." />
+        </div>
+
+        <select id="source">
+          <option value="all">All sources</option>
+        </select>
+
+        <button id="refresh" class="primary">Refresh</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="nav">
+    <div class="wrap nav-inner" id="topics"></div>
+  </div>
+
+  <main class="wrap">
+    <div class="grid">
+      <section class="section">
+        <div class="section-title">
+          <h2>Top Stories</h2>
+          <div class="sub" id="lastUpdated">—</div>
+        </div>
+
+        <div class="panel hero" id="hero"></div>
+
+        <div style="height:12px"></div>
+
+        <div class="section-title">
+          <h2>Analysis & Explainers</h2>
+          <div class="sub">Curated reads</div>
+        </div>
+        <div class="cards" id="cards"></div>
+
+        <div style="height:16px"></div>
+
+        <div class="section-title">
+          <h2>Latest</h2>
+          <div class="sub" id="latestCount">—</div>
+        </div>
+        <div class="panel">
+          <div class="list" id="latest"></div>
+          <div class="status" id="statusBar"></div>
+        </div>
+
+        <div class="footer">
+          This is a layout inspired by modern news homepages. It does not use BBC assets or branding.
+        </div>
+      </section>
+
+      <aside class="section right-col">
+        <div class="section-title">
+          <h2>What’s moving the market</h2>
+          <div class="sub">Quick scan</div>
+        </div>
+
+        <div class="panel">
+          <div class="note">
+            <b>Tip:</b> Many RSS feeds block browser requests (CORS). For real aggregation, use the included
+            proxy idea (Node/Cloudflare Worker) and point <code>RSS_PROXY</code> below to it.
+          </div>
+          <div class="status">
+            <span><span class="dot warn"></span>RSS proxy not configured</span>
+            <span id="proxyState">Demo mode</span>
+          </div>
+        </div>
+
+        <div class="section-title">
+          <h2>Watchlist</h2>
+          <div class="sub">Entities & standards</div>
+        </div>
+        <div class="panel">
+          <div class="list" id="watchlist"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    /**
+     * === CONFIG ===
+     * Add RSS feeds you care about. These are example placeholders; you can swap freely.
+     * Note: some publishers require authentication; some have no RSS.
+     */
+    const FEEDS = [
+      { id: "carbonpulse", name: "Carbon Pulse", url: "https://carbon-pulse.com/feed/" , topicHint:"Markets"},
+      { id: "ecosystemmarketplace", name: "Ecosystem Marketplace", url: "https://www.ecosystemmarketplace.com/feed/" , topicHint:"Markets"},
+      { id: "unfccc", name: "UNFCCC", url: "https://unfccc.int/rss.xml" , topicHint:"Policy"},
+      { id: "worldbank", name: "World Bank (Climate)", url: "https://www.worldbank.org/en/topic/climatechange/rss" , topicHint:"Policy"},
+      // Add more feeds (voluntary carbon registries / standards orgs / NGOs / market blogs)
+      // { id:"verra", name:"Verra", url:"<rss>" }
+    ];
+
+    /**
+     * RSS_PROXY:
+     * - If empty, the site runs in demo mode (sample articles).
+     * - If set, it should be an endpoint that returns JSON like:
+     *   { items: [{ title, link, pubDate, source, description, image, topic }] }
+     *
+     * Example: RSS_PROXY = "http://localhost:8787/api/rss?url="
+     * (where your proxy fetches RSS, parses, returns JSON)
+     */
+    const RSS_PROXY = ""; // <-- set this when you deploy a proxy
+
+    const TOPICS = [
+      { key:"All", label:"All" },
+      { key:"Markets", label:"Markets" },
+      { key:"Policy", label:"Policy" },
+      { key:"MRV", label:"MRV & Integrity" },
+      { key:"Corporate", label:"Corporate" },
+      { key:"Nature", label:"Nature-based" },
+    ];
+
+    const WATCHLIST = [
+      { label:"Article 6 (Paris Agreement)", topic:"Policy" },
+      { label:"CORSIA (ICAO)", topic:"Policy" },
+      { label:"ICVCM & CCPs", topic:"MRV" },
+      { label:"VCMI Claims Code", topic:"MRV" },
+      { label:"Verra / VCS", topic:"Markets" },
+      { label:"Gold Standard", topic:"Markets" },
+      { label:"REM / Jurisdictional REDD+", topic:"Nature" },
+    ];
+
+    // === Demo content (used if RSS proxy isn't set) ===
+    const DEMO_ITEMS = [
+      {
+        title: "Carbon credit integrity: what changes when buyers demand higher-quality units?",
+        link: "#",
+        pubDate: new Date(Date.now()-2*3600*1000).toISOString(),
+        source: "Explainer Desk",
+        description: "A plain-language guide to integrity initiatives, claims guidance, and how the market is reacting.",
+        image: "https://images.unsplash.com/photo-1509395176047-4a66953fd231?auto=format&fit=crop&w=1200&q=60",
+        topic: "MRV"
+      },
+      {
+        title: "Policy watch: Article 6 negotiations and the implications for voluntary markets",
+        link: "#",
+        pubDate: new Date(Date.now()-8*3600*1000).toISOString(),
+        source: "Policy Desk",
+        description: "Where the latest negotiating signals matter for corresponding adjustments and credit eligibility.",
+        image: "https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?auto=format&fit=crop&w=1200&q=60",
+        topic: "Policy"
+      },
+      {
+        title: "Market update: corporate buyers return selectively as spreads tighten",
+        link: "#",
+        pubDate: new Date(Date.now()-14*3600*1000).toISOString(),
+        source: "Markets Desk",
+        description: "Demand concentrates on fewer methodologies and stronger MRV as buyers re-enter with tighter criteria.",
+        image: "https://images.unsplash.com/photo-1559526324-593bc073d938?auto=format&fit=crop&w=1200&q=60",
+        topic: "Markets"
+      },
+      {
+        title: "Nature-based credits: supply outlook and permanence concerns in 2026",
+        link: "#",
+        pubDate: new Date(Date.now()-22*3600*1000).toISOString(),
+        source: "Nature Desk",
+        description: "How monitoring, reversal risk, and jurisdictional approaches affect pricing and buyer preferences.",
+        image: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1200&q=60",
+        topic: "Nature"
+      },
+      {
+        title: "Corporate climate claims: what companies can say (and what they shouldn’t)",
+        link: "#",
+        pubDate: new Date(Date.now()-28*3600*1000).toISOString(),
+        source: "Corporate Desk",
+        description: "A practical claims checklist aligned to emerging guidance and common scrutiny points.",
+        image: "https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=1200&q=60",
+        topic: "Corporate"
+      }
+    ];
+
+    // === Utilities ===
+    const $ = (id) => document.getElementById(id);
+    const fmtTime = (iso) => {
+      const d = new Date(iso);
+      return d.toLocaleString(undefined, { year:"numeric", month:"short", day:"2-digit", hour:"2-digit", minute:"2-digit" });
+    };
+
+    function dedupe(items){
+      const seen = new Set();
+      return items.filter(it=>{
+        const key = (it.link || "") + "||" + (it.title||"");
+        if(seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    }
+
+    function normalizeTopic(it){
+      // If topic already assigned, keep it; otherwise try simple heuristics.
+      if(it.topic) return it;
+      const t = (it.title + " " + (it.description||"")).toLowerCase();
+      const pick = (k)=>({ ...it, topic:k });
+      if(t.includes("article 6") || t.includes("unfccc") || t.includes("policy") || t.includes("regulat")) return pick("Policy");
+      if(t.includes("mrv") || t.includes("integrity") || t.includes("icvcm") || t.includes("vcmi") || t.includes("methodolog")) return pick("MRV");
+      if(t.includes("nature") || t.includes("redd") || t.includes("forest") || t.includes("biodivers")) return pick("Nature");
+      if(t.includes("buyer") || t.includes("company") || t.includes("claims") || t.includes("corporate")) return pick("Corporate");
+      return pick("Markets");
+    }
+
+    function scoreTopStory(it){
+      // Lightweight scoring for "top stories"
+      const ageHrs = (Date.now() - new Date(it.pubDate).getTime()) / 3600000;
+      const freshness = Math.max(0, 48 - ageHrs); // prefer <=48h
+      const hasImage = it.image ? 8 : 0;
+      const len = (it.description || "").length;
+      const richness = Math.min(10, len/40);
+      return freshness + hasImage + richness;
+    }
+
+    // === RSS loading (via proxy) ===
+    async function fetchFeed(feed){
+      if(!RSS_PROXY){
+        // demo mode: return empty here; we’ll use DEMO_ITEMS once.
+        return [];
+      }
+      const url = RSS_PROXY + encodeURIComponent(feed.url);
+      const res = await fetch(url, { headers: { "Accept": "application/json" } });
+      if(!res.ok) throw new Error("Proxy error: " + res.status);
+      const data = await res.json();
+      const items = (data.items || []).map(x => ({
+        title: x.title,
+        link: x.link,
+        pubDate: x.pubDate || x.isoDate || new Date().toISOString(),
+        source: x.source || feed.name,
+        description: x.description || x.contentSnippet || "",
+        image: x.image || x.enclosure || "",
+        topic: x.topic || feed.topicHint || ""
+      }));
+      return items;
+    }
+
+    async function loadAll(){
+      $("refresh").disabled = true;
+      $("refresh").textContent = "Refreshing…";
+      const status = { ok:0, fail:0, mode: RSS_PROXY ? "live" : "demo" };
+
+      let items = [];
+      if(!RSS_PROXY){
+        items = DEMO_ITEMS.slice();
+      } else {
+        const results = await Promise.allSettled(FEEDS.map(fetchFeed));
+        results.forEach((r, i)=>{
+          if(r.status === "fulfilled"){ status.ok++; items.push(...r.value); }
+          else { status.fail++; console.warn("Feed failed:", FEEDS[i].name, r.reason); }
+        });
+      }
+
+      items = dedupe(items).map(normalizeTopic)
+        .filter(x=>x.title && x.link)
+        .map(x=>({
+          ...x,
+          pubDate: x.pubDate ? x.pubDate : new Date().toISOString()
+        }))
+        .sort((a,b)=> new Date(b.pubDate)-new Date(a.pubDate));
+
+      renderAll(items, status);
+
+      $("refresh").disabled = false;
+      $("refresh").textContent = "Refresh";
+    }
+
+    // === Rendering ===
+    function renderTopics(active){
+      const el = $("topics");
+      el.innerHTML = "";
+      TOPICS.forEach(t=>{
+        const b = document.createElement("div");
+        b.className = "pill" + (t.key===active ? " active" : "");
+        b.textContent = t.label;
+        b.onclick = ()=> { state.topic = t.key; applyFilters(); };
+        el.appendChild(b);
+      });
+    }
+
+    function renderSources(items){
+      const sel = $("source");
+      const sources = Array.from(new Set(items.map(i=>i.source).filter(Boolean))).sort((a,b)=>a.localeCompare(b));
+      const current = sel.value || "all";
+      sel.innerHTML = `<option value="all">All sources</option>` + sources.map(s=>`<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+      sel.value = sources.includes(current) ? current : "all";
+    }
+
+    function escapeHtml(str){
+      return (str||"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+    }
+
+    function heroHTML(it){
+      const img = it.image ? `<img src="${escapeHtml(it.image)}" alt="">` : "";
+      return `
+        <div class="hero-media">
+          ${img}
+          <div class="hero-badge">Top story</div>
+        </div>
+        <div class="hero-content">
+          <div class="kicker">${escapeHtml(it.topic || "Markets")}</div>
+          <h2 class="headline"><a href="${escapeHtml(it.link)}" target="_blank" rel="noreferrer">${escapeHtml(it.title)}</a></h2>
+          <p class="deck">${escapeHtml(it.description || "—")}</p>
+          <div class="meta">
+            <span>${escapeHtml(it.source || "—")}</span>
+            <span>•</span>
+            <span>${fmtTime(it.pubDate)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function itemHTML(it){
+      const img = it.image ? `<img src="${escapeHtml(it.image)}" alt="">` : "";
+      const desc = (it.description || "").trim();
+      const short = desc.length > 120 ? desc.slice(0, 117) + "…" : desc;
+      return `
+        <div class="item">
+          <div>
+            <h3><a href="${escapeHtml(it.link)}" target="_blank" rel="noreferrer">${escapeHtml(it.title)}</a></h3>
+            <p>${escapeHtml(short || "—")}</p>
+            <div class="byline">
+              <span class="tag topic">${escapeHtml(it.topic || "Markets")}</span>
+              <span class="tag">${escapeHtml(it.source || "—")}</span>
+              <span>${fmtTime(it.pubDate)}</span>
+            </div>
+          </div>
+          <div class="thumb">${img}</div>
+        </div>
+      `;
+    }
+
+    function cardHTML(it){
+      const img = it.image ? `<img src="${escapeHtml(it.image)}" alt="">` : "";
+      const desc = (it.description || "").trim();
+      const short = desc.length > 110 ? desc.slice(0, 107) + "…" : desc;
+      return `
+        <div class="card">
+          <div class="media">${img}</div>
+          <div class="body">
+            <div class="kicker">${escapeHtml(it.topic || "Markets")}</div>
+            <h3><a href="${escapeHtml(it.link)}" target="_blank" rel="noreferrer">${escapeHtml(it.title)}</a></h3>
+            <p>${escapeHtml(short || "—")}</p>
+            <div class="meta">
+              <span>${escapeHtml(it.source || "—")}</span>
+              <span>•</span>
+              <span>${fmtTime(it.pubDate)}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWatchlist(){
+      const el = $("watchlist");
+      el.innerHTML = "";
+      WATCHLIST.forEach(w=>{
+        const row = document.createElement("div");
+        row.className = "item";
+        row.style.gridTemplateColumns = "1fr";
+        row.innerHTML = `
+          <div>
+            <h3 style="margin:0 0 6px; font-size:14px; font-family: var(--sans);">
+              ${escapeHtml(w.label)}
+            </h3>
+            <div class="byline" style="margin-top:0">
+              <span class="tag topic">${escapeHtml(w.topic)}</span>
+            </div>
+          </div>
+        `;
+        el.appendChild(row);
+      });
+    }
+
+    function renderAll(items, status){
+      state.all = items;
+      renderTopics(state.topic);
+      renderSources(items);
+      renderWatchlist();
+
+      $("proxyState").textContent = RSS_PROXY ? "Live mode" : "Demo mode";
+      $("lastUpdated").textContent = "Updated " + new Date().toLocaleString();
+
+      state.status = status;
+      applyFilters();
+    }
+
+    function applyFilters(){
+      renderTopics(state.topic);
+
+      const q = ($("q").value || "").trim().toLowerCase();
+      const src = $("source").value;
+
+      let filtered = state.all.slice();
+
+      if(state.topic && state.topic !== "All"){
+        filtered = filtered.filter(x => (x.topic || "") === state.topic);
+      }
+      if(src && src !== "all"){
+        filtered = filtered.filter(x => x.source === src);
+      }
+      if(q){
+        filtered = filtered.filter(x =>
+          (x.title || "").toLowerCase().includes(q) ||
+          (x.description || "").toLowerCase().includes(q) ||
+          (x.source || "").toLowerCase().includes(q)
+        );
+      }
+
+      // Pick hero + cards + latest
+      const top = filtered.slice().sort((a,b)=> scoreTopStory(b)-scoreTopStory(a));
+      const hero = top[0] || filtered[0] || state.all[0];
+      const cards = top.slice(1, 4);
+      const latest = filtered.slice().sort((a,b)=> new Date(b.pubDate)-new Date(a.pubDate));
+
+      $("hero").innerHTML = hero ? heroHTML(hero) : `<div class="hero-content">No items</div>`;
+      $("cards").innerHTML = cards.length ? cards.map(cardHTML).join("") : `<div class="note">No analysis items match your filters.</div>`;
+      $("latest").innerHTML = latest.length ? latest.map(itemHTML).join("") : `<div style="padding:14px;color:var(--muted)">No items match your filters.</div>`;
+
+      $("latestCount").textContent = `${latest.length} articles`;
+
+      const s = state.status || { ok:0, fail:0, mode:"demo" };
+      const dotClass = (s.mode === "live" && s.fail === 0) ? "ok" : "warn";
+      $("statusBar").innerHTML = `
+        <span><span class="dot ${dotClass}"></span>${escapeHtml(s.mode.toUpperCase())} • Feeds OK: ${s.ok} • Feeds failed: ${s.fail}</span>
+        <span>Filters: ${escapeHtml(state.topic)} • ${escapeHtml(src === "all" ? "All sources" : src)} ${q ? "• Search: " + escapeHtml(q) : ""}</span>
+      `;
+    }
+
+    const state = {
+      all: [],
+      topic: "All",
+      status: null
+    };
+
+    // === Wire up ===
+    $("q").addEventListener("input", () => applyFilters());
+    $("source").addEventListener("change", () => applyFilters());
+    $("refresh").addEventListener("click", () => loadAll());
+
+    // initialize topics pills
+    function init(){
+      renderTopics(state.topic);
+      // seed source dropdown with FEEDS names even in demo
+      const sourceSel = $("source");
+      const opts = FEEDS.map(f=>f.name);
+      sourceSel.innerHTML = `<option value="all">All sources</option>` + opts.map(s=>`<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+      renderWatchlist();
+      loadAll().catch(err=>{
+        console.error(err);
+        state.all = DEMO_ITEMS.slice();
+        renderAll(state.all, { ok:0, fail:FEEDS.length, mode:"demo" });
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
